@@ -1,0 +1,65 @@
+//SPDX-License-Identifier: MIT
+pragma solidity =0.8.28;
+
+import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+
+import "./extensions/TokensRescuer.sol";
+
+contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
+    bytes32 public constant BURNER_ROLE = bytes32("BURNER_ROLE");
+
+    /// @custom:oz-upgrades-unsafe-allow constructor
+    constructor() {
+        _disableInitializers();
+    }
+
+    /**
+     * @notice Initializes the ADI token with the name "ADI Token" and symbol "ADI".
+     * Grants the `DEFAULT_ADMIN_ROLE` to the message sender
+     */
+    function __ADI_init() external initializer {
+        __ERC20_init_unchained("ADI Token", "ADI");
+        __TokensRescuer_init_unchained();
+        
+        _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+    }
+
+    /**
+     * @notice Mints the total supply of ADI tokens to the specified address.
+     * This function can only be called once by an account with the DEFAULT_ADMIN_ROLE.
+     *
+     * @param to The address to mint tokens to.
+     * @param amount The amount of tokens to mint.
+     */
+    function mint(address to, uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _mint(to, amount);
+    }
+
+    /**
+     * @notice Burns a specific amount of tokens from the caller's account.
+     * Can only be called by an account with the `BURNER_ROLE`.
+     *
+     * @param amount The amount of tokens to be burned.
+     */
+    function burn(uint256 amount) external onlyRole(BURNER_ROLE) {
+        _burn(msg.sender, amount);
+    }
+
+    /// @inheritdoc ITokensRescuer
+    function rescueNativeToken(
+        address receiver,
+        uint256 amount
+    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _rescueNativeToken(receiver, amount);
+    }
+
+    /// @inheritdoc ITokensRescuer
+    function rescueERC20Token(
+        address token,
+        address receiver,
+        uint256 amount
+    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
+        _rescueERC20Token(token, receiver, amount);
+    }
+}
