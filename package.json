@@ -1,7 +1,7 @@
 {
-  "name": "ADI-token",
+  "name": "adi-token",
   "version": "1.0.0",
-  "description": "",
+  "description": "ADI ERC-20 Token contracts",
   "main": "index.js",
   "scripts": {
     "compile": "npx hardhat clean && npx hardhat compile",
@@ -10,8 +10,8 @@
     "ADI:verify": "npx hardhat run --network ethereum scripts/verifyADI.ts",
     "start-sandbox": "npx hardhat node",
     "size": "npx hardhat size-contracts",
-    "get-depositTokensOutAmount": "npx hardhat run scripts/depositTokensOutAmount.ts",
-    "test": "set CHOOSE_NETWORK=ethereum &&npx hardhat run-test --directory test/mainnet --network hardhat",
+    "coverage": "npx hardhat coverage",
+    "test": "set CHOOSE_NETWORK=ethereum && npx hardhat test --network hardhat",
     "format": "npx prettier --config .prettierrc --write \"**/*.*.{ts,js}\" \"contracts/**/*.sol\"",
     "format:file": "npx prettier --config .prettierrc --write "
   },
@@ -30,8 +30,10 @@
     "@types/node": "^22.15.17",
     "ethers": "^6.14.0",
     "hardhat": "^2.23.0",
+    "hardhat-contract-sizer": "^2.10.0",
     "prettier": "^3.5.3",
     "prettier-plugin-solidity": "^2.0.0",
+    "solidity-coverage": "^0.8.16",
     "ts-node": "^10.9.2",
     "typechain": "^8.3.2",
     "typescript": "^5.8.3"

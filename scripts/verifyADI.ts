@@ -1,8 +1,7 @@
+import * as dotenv from "dotenv";
 import hre from "hardhat";
 
-import * as dotenv from "dotenv";
 dotenv.config();
-
 
 async function main() {
     const ADITokenAddress = "";
