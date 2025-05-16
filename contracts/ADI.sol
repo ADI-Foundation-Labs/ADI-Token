@@ -1,11 +1,17 @@
 //SPDX-License-Identifier: MIT
 pragma solidity =0.8.28;
 
-import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 
 import "./extensions/TokensRescuer.sol";
 
+/**
+ * @title ADI ERC-20 token
+ * @author ADI Foundation
+ * @notice ADI ERC-20 token contract which supports minting and burning
+ *         functionality.
+ */
 contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
     bytes32 public constant BURNER_ROLE = bytes32("BURNER_ROLE");
 
@@ -15,32 +21,34 @@ contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
     }
 
     /**
-     * @notice Initializes the ADI token with the name "ADI Token" and symbol "ADI".
-     * Grants the `DEFAULT_ADMIN_ROLE` to the message sender
+     * @notice Initializes the ADI token with the name `ADI Token` and symbol
+     *         `ADI`. Also grants the `DEFAULT_ADMIN_ROLE` to the `msg.sender`.
      */
     function __ADI_init() external initializer {
         __ERC20_init_unchained("ADI Token", "ADI");
         __TokensRescuer_init_unchained();
-        
+
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
 
     /**
-     * @notice Mints the total supply of ADI tokens to the specified address.
-     * This function can only be called once by an account with the DEFAULT_ADMIN_ROLE.
-     *
+     * @notice Mints ADI tokens to the specified address.
+     *         This function can only be called by an account with the
+     *         `DEFAULT_ADMIN_ROLE`.
      * @param to The address to mint tokens to.
      * @param amount The amount of tokens to mint.
      */
-    function mint(address to, uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    function mint(
+        address to,
+        uint256 amount
+    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
         _mint(to, amount);
     }
 
     /**
      * @notice Burns a specific amount of tokens from the caller's account.
-     * Can only be called by an account with the `BURNER_ROLE`.
-     *
-     * @param amount The amount of tokens to be burned.
+     *         Can only be called by an account with the `BURNER_ROLE`.
+     * @param amount The amount of tokens to burn.
      */
     function burn(uint256 amount) external onlyRole(BURNER_ROLE) {
         _burn(msg.sender, amount);

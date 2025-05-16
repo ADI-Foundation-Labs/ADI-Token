@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: MIT
 pragma solidity =0.8.28;
 
+/**
+ * @title ZeroAddrChecker
+ * @author ADI Foundation
+ * @notice A library that adds functionality for checking for a zero address.
+ */
 library ZeroAddrChecker {
+    /**
+     * @notice Error thrown when a zero address was provided for validation.
+     */
     error OnlyNonZeroAddress();
 
     /**
-     * @dev Ensures the provided address is not the zero address.
+     * @notice Ensures the provided address is not a zero address.
      * @param addr The address to validate.
      */
     function checkNonZeroAddress(address addr) internal pure {

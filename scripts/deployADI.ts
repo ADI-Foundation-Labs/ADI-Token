@@ -1,13 +1,13 @@
 import {ethers, upgrades} from "hardhat";
-import * as dotenv from "dotenv";
-
 import {ADI} from "../typechain-types";
+import * as dotenv from "dotenv";
 
 dotenv.config();
 
 async function main() {
     const ADIFactory = await ethers.getContractFactory("ADI");
     const ADI: ADI = await upgrades.deployProxy(ADIFactory, [], {
+        kind: "uups",
         initializer: "__ADI_init",
     }) as any as ADI;
 
@@ -18,5 +18,6 @@ async function main() {
 
 main().catch((error) => {
     console.error(error);
+
     process.exitCode = 1;
 });
