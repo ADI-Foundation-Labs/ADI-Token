@@ -13,7 +13,7 @@ import "./extensions/TokensRescuer.sol";
  *         functionality.
  */
 contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
-    bytes32 public constant BURNER_ROLE = bytes32("BURNER_ROLE");
+    bytes32 public constant BURNER_ROLE = keccak256("BURNER_ROLE");
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
