@@ -1,10 +1,14 @@
 //SPDX-License-Identifier: MIT
 pragma solidity =0.8.28;
 
-import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
-import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
+import {
+    AccessControlUpgradeable
+} from "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+import {
+    ERC20Upgradeable
+} from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 
-import "./extensions/TokensRescuer.sol";
+import { TokensRescuer, ITokensRescuer } from "./extensions/TokensRescuer.sol";
 
 /**
  * @title ADI ERC-20 token
