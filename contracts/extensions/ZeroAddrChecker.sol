@@ -5,6 +5,7 @@ pragma solidity =0.8.28;
  * @title ZeroAddrChecker
  * @author ADI Foundation
  * @notice A library that adds functionality for checking for a zero address.
+ * @custom:security-contact security@adi.foundation
  */
 library ZeroAddrChecker {
     /**

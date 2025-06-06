@@ -11,6 +11,7 @@ import "./extensions/TokensRescuer.sol";
  * @author ADI Foundation
  * @notice ADI ERC-20 token contract which supports minting and burning
  *         functionality.
+ * @custom:security-contact security@adi.foundation
  */
 contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
     bytes32 public constant BURNER_ROLE = bytes32("BURNER_ROLE");

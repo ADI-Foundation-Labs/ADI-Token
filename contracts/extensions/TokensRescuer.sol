@@ -15,6 +15,7 @@ import "./ZeroAddrChecker.sol";
  * @notice An abstract TokensRescuer contract that contains internal
  *         implementations of methods for rescuing ETH and ERC-20 tokens that
  *         accidentally ended up on this contract and have no internal use.
+ * @custom:security-contact security@adi.foundation
  */
 abstract contract TokensRescuer is Initializable, ITokensRescuer {
     using SafeERC20 for IERC20;
