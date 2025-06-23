@@ -1,7 +1,6 @@
 //SPDX-License-Identifier: MIT
 pragma solidity =0.8.28;
 
-import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
@@ -17,8 +16,8 @@ contract ADI is UUPSUpgradeable, ERC20Upgradeable, TokensRescuer, AccessControlU
     }
 
     /**
-     * @notice Initializes the ADI token with the name "ADI Token" and symbol "ADI".
-     * Grants the `DEFAULT_ADMIN_ROLE` to the message sender
+     * @notice Initializes the ADI token with the name `ADI Token` and symbol
+     *         `ADI`. Also grants the `DEFAULT_ADMIN_ROLE` to the `msg.sender`.
      */
     function __ADI_init() external initializer {
         __ERC20_init_unchained("ADI Token", "ADI");
@@ -43,15 +42,17 @@ contract ADI is UUPSUpgradeable, ERC20Upgradeable, TokensRescuer, AccessControlU
      * @param to The address to mint tokens to.
      * @param amount The amount of tokens to mint.
      */
-    function mint(address to, uint256 amount) external onlyRole(DEFAULT_ADMIN_ROLE) {
+    function mint(
+        address to,
+        uint256 amount
+    ) external onlyRole(DEFAULT_ADMIN_ROLE) {
         _mint(to, amount);
     }
 
     /**
      * @notice Burns a specific amount of tokens from the caller's account.
-     * Can only be called by an account with the `BURNER_ROLE`.
-     *
-     * @param amount The amount of tokens to be burned.
+     *         Can only be called by an account with the `BURNER_ROLE`.
+     * @param amount The amount of tokens to burn.
      */
     function burn(uint256 amount) external onlyRole(BURNER_ROLE) {
         _burn(msg.sender, amount);

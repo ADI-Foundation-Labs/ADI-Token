@@ -1,8 +1,7 @@
-// SPDX-License-Identifier: MIT
 import { loadFixture } from "@nomicfoundation/hardhat-network-helpers";
 import { ethers, upgrades, network } from "hardhat";
-import chai, { expect } from "chai";
 import { MockERC20, ADI } from "../typechain-types";
+import { expect } from "chai";
 
 describe("ADI", function () {
   async function preparing() {
@@ -49,8 +48,9 @@ describe("ADI", function () {
 
     it("Should fail if not an owner tries to rescue native tokens", async function () {
       const { users, ADI } = await loadFixture(preparing);
-      await expect(ADI.connect(users[0]).rescueNativeToken(users[0].address, BigInt("1")))
-        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+      await expect(
+        ADI.connect(users[0]).rescueNativeToken(users[0].address, BigInt("1")),
+      ).to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
     });
   });
 
@@ -73,8 +73,9 @@ describe("ADI", function () {
       const { USDC } = erc20List;
       const amount = "100";
 
-      await expect(ADI.connect(signersMain[0]).rescueERC20Token(USDC.target, signersMain[0].address, BigInt(amount)))
-        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+      await expect(
+        ADI.connect(signersMain[0]).rescueERC20Token(USDC.target, signersMain[0].address, BigInt(amount)),
+      ).to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
     });
   });
 
@@ -90,8 +91,10 @@ describe("ADI", function () {
   describe("burn", function () {
     it("Should fail if not a burner tries to burn tokens", async function () {
       const { users, ADI } = await loadFixture(preparing);
-      await expect(ADI.connect(users[0]).burn(BigInt("0")))
-        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+      await expect(ADI.connect(users[0]).burn(BigInt("0"))).to.be.revertedWithCustomError(
+        ADI,
+        "AccessControlUnauthorizedAccount",
+      );
     });
 
     it("Should correctly burn tokens", async function () {
@@ -112,44 +115,51 @@ describe("ADI", function () {
       await ADI.grantRole(burnerRole, users[0].address);
       expect(await ADI.hasRole(burnerRole, users[0].address)).to.be.true;
     });
-  
+
     it("Admin should successfully revoke BURNER_ROLE", async function () {
-      const {users, ADI } = await loadFixture(preparing);
+      const { users, ADI } = await loadFixture(preparing);
       const burnerRole = await ADI.BURNER_ROLE();
       await ADI.grantRole(burnerRole, users[0].address);
       await ADI.revokeRole(burnerRole, users[0].address);
       expect(await ADI.hasRole(burnerRole, users[0].address)).to.be.false;
     });
-  
+
     it("Non-admin should not grant role", async function () {
       const { users, ADI } = await loadFixture(preparing);
       const burnerRole = await ADI.BURNER_ROLE();
-      await expect(ADI.connect(users[0]).grantRole(burnerRole, users[1].address))
-        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+      await expect(ADI.connect(users[0]).grantRole(burnerRole, users[1].address)).to.be.revertedWithCustomError(
+        ADI,
+        "AccessControlUnauthorizedAccount",
+      );
     });
   });
-  
+
   describe("zero address checks", function () {
     it("Should not rescue native tokens to zero address", async function () {
       const { ADI } = await loadFixture(preparing);
-      await expect(ADI.rescueNativeToken(ethers.ZeroAddress, BigInt("1")))
-        .to.be.revertedWithCustomError(ADI, "OnlyNonZeroAddress");
+      await expect(ADI.rescueNativeToken(ethers.ZeroAddress, BigInt("1"))).to.be.revertedWithCustomError(
+        ADI,
+        "OnlyNonZeroAddress",
+      );
     });
-  
+
     it("Should not rescue ERC20 tokens to zero address", async function () {
       const { ADI, erc20List } = await loadFixture(preparing);
       const { USDC } = erc20List;
-      await expect(ADI.rescueERC20Token(USDC.target, ethers.ZeroAddress, BigInt("1")))
-        .to.be.revertedWithCustomError(ADI, "OnlyNonZeroAddress");
+      await expect(ADI.rescueERC20Token(USDC.target, ethers.ZeroAddress, BigInt("1"))).to.be.revertedWithCustomError(
+        ADI,
+        "OnlyNonZeroAddress",
+      );
     });
-  
+
     it("Should not rescue ERC20 tokens with zero token address", async function () {
       const { ADI, users } = await loadFixture(preparing);
-      await expect(ADI.rescueERC20Token(ethers.ZeroAddress, users[0].address, BigInt("1")))
-        .to.be.revertedWithCustomError(ADI, "OnlyNonZeroAddress");
+      await expect(
+        ADI.rescueERC20Token(ethers.ZeroAddress, users[0].address, BigInt("1")),
+      ).to.be.revertedWithCustomError(ADI, "OnlyNonZeroAddress");
     });
   });
-  
+
   describe("events", function () {
     it("Should emit NativeTokenRescue event", async function () {
       const { users, ADI } = await loadFixture(preparing);
@@ -159,7 +169,7 @@ describe("ADI", function () {
         .to.emit(ADI, "NativeTokenRescue")
         .withArgs(users[0].address, BigInt(valueToWithdraw));
     });
-  
+
     it("Should emit ERC20TokenRescue event", async function () {
       const { ADI, signersMain, erc20List } = await loadFixture(preparing);
       const { USDC } = erc20List;
@@ -170,22 +180,26 @@ describe("ADI", function () {
         .withArgs(USDC.target, signersMain[0].address, BigInt(amount));
     });
   });
-  
+
   describe("additional mint and burn tests", function () {
     it("Non-admin should not mint tokens", async function () {
       const { users, ADI } = await loadFixture(preparing);
-      await expect(ADI.connect(users[0]).mint(users[0].address, BigInt("100")))
-        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+      await expect(ADI.connect(users[0]).mint(users[0].address, BigInt("100"))).to.be.revertedWithCustomError(
+        ADI,
+        "AccessControlUnauthorizedAccount",
+      );
     });
-  
+
     it("Should not burn more tokens than balance", async function () {
       const { users, ADI } = await loadFixture(preparing);
       const amountToMint = "100";
       await ADI.mint(users[0].address, BigInt(amountToMint));
       const burnerRole = await ADI.BURNER_ROLE();
       await ADI.grantRole(burnerRole, users[0].address);
-      await expect(ADI.connect(users[0]).burn(BigInt("101")))
-        .to.be.revertedWithCustomError(ADI, "ERC20InsufficientBalance");
+      await expect(ADI.connect(users[0]).burn(BigInt("101"))).to.be.revertedWithCustomError(
+        ADI,
+        "ERC20InsufficientBalance",
+      );
     });
   });
   
