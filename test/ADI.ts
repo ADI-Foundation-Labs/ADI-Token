@@ -188,4 +188,131 @@ describe("ADI", function () {
         .to.be.revertedWithCustomError(ADI, "ERC20InsufficientBalance");
     });
   });
+  
+  describe("UUPS Upgrade", function () {
+    it("Should have UPGRADER_ROLE constant defined", async function () {
+      const { ADI } = await loadFixture(preparing);
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      expect(upgraderRole).to.not.be.undefined;
+      expect(upgraderRole).to.equal(ethers.keccak256(ethers.toUtf8Bytes("UPGRADER_ROLE")));
+    });
+
+    it("Should not grant UPGRADER_ROLE to anyone by default", async function () {
+      const { service, ADI } = await loadFixture(preparing);
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      expect(await ADI.hasRole(upgraderRole, service.address)).to.be.false;
+    });
+
+    it("Admin should successfully grant UPGRADER_ROLE", async function () {
+      const { users, ADI } = await loadFixture(preparing);
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      await ADI.grantRole(upgraderRole, users[0].address);
+      expect(await ADI.hasRole(upgraderRole, users[0].address)).to.be.true;
+    });
+
+    it("Admin should successfully revoke UPGRADER_ROLE", async function () {
+      const { service, users, ADI } = await loadFixture(preparing);
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      await ADI.grantRole(upgraderRole, users[0].address);
+      await ADI.revokeRole(upgraderRole, users[0].address);
+      expect(await ADI.hasRole(upgraderRole, users[0].address)).to.be.false;
+    });
+
+    it("Non-admin should not grant UPGRADER_ROLE", async function () {
+      const { users, ADI } = await loadFixture(preparing);
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      await expect(ADI.connect(users[0]).grantRole(upgraderRole, users[1].address))
+        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+    });
+
+    it("Should have implementation slot set correctly", async function () {
+      const { ADI } = await loadFixture(preparing);
+      
+      const implementationSlot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
+      const implementation = await ethers.provider.getStorage(ADI.target, implementationSlot);
+      expect(implementation).to.not.equal(ethers.ZeroHash);
+    });
+
+    it("Should be UUPS upgradeable proxy", async function () {
+      const { ADI } = await loadFixture(preparing);
+      
+      expect(typeof ADI.upgradeToAndCall).to.equal('function');
+
+      const implementationSlot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
+      const storedImplementation = await ethers.provider.getStorage(ADI.target, implementationSlot);
+      expect(storedImplementation).to.not.equal(ethers.ZeroHash);
+    });
+
+    it("Should prevent upgrade without UPGRADER_ROLE", async function () {
+      const { users, ADI } = await loadFixture(preparing);
+      
+      const mockImplementation = users[0].address;
+      const callData = "0x";
+      
+      await expect(ADI.connect(users[0]).upgradeToAndCall(mockImplementation, callData))
+        .to.be.revertedWithCustomError(ADI, "AccessControlUnauthorizedAccount");
+    });
+
+    it("Should allow upgrade with UPGRADER_ROLE", async function () {
+      const { service, users, ADI } = await loadFixture(preparing);
+      
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      await ADI.grantRole(upgraderRole, service.address);
+      
+      const implementationSlot = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc";
+      const currentImplementation = await ethers.provider.getStorage(ADI.target, implementationSlot);
+      
+      const ADIFactory = await ethers.getContractFactory("ADI");
+      const newImplementation = await ADIFactory.deploy();
+      await newImplementation.waitForDeployment();
+      
+      expect(await ADI.hasRole(upgraderRole, service.address)).to.be.true;
+      
+      await expect(ADI.upgradeToAndCall(newImplementation.target, "0x"))
+        .to.not.be.reverted;
+        
+      const newImplementationStored = await ethers.provider.getStorage(ADI.target, implementationSlot);
+      expect(newImplementationStored).to.not.equal(currentImplementation);
+    });
+
+    it("Should preserve state after upgrade", async function () {
+      const { service, users, ADI } = await loadFixture(preparing);
+    
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      await ADI.grantRole(upgraderRole, service.address);
+      
+      const mintAmount = BigInt("1000");
+      await ADI.mint(users[0].address, mintAmount);
+      const balanceBefore = await ADI.balanceOf(users[0].address);
+      const nameBefore = await ADI.name();
+      
+      const ADIFactory = await ethers.getContractFactory("ADI");
+      const newImplementation = await ADIFactory.deploy();
+      await newImplementation.waitForDeployment();
+      
+      await ADI.upgradeToAndCall(newImplementation.target, "0x");
+      
+      const balanceAfter = await ADI.balanceOf(users[0].address);
+      const nameAfter = await ADI.name();
+      
+      expect(balanceAfter).to.equal(balanceBefore);
+      expect(nameAfter).to.equal(nameBefore);
+      expect(balanceAfter).to.equal(mintAmount);
+    });
+
+    it("Should emit Upgraded event on successful upgrade", async function () {
+      const { service, ADI } = await loadFixture(preparing);
+      
+      const upgraderRole = await ADI.UPGRADER_ROLE();
+      await ADI.grantRole(upgraderRole, service.address);
+      
+      const ADIFactory = await ethers.getContractFactory("ADI");
+      const newImplementation = await ADIFactory.deploy();
+      await newImplementation.waitForDeployment();
+      
+      await expect(ADI.upgradeToAndCall(newImplementation.target, "0x"))
+        .to.emit(ADI, "Upgraded")
+        .withArgs(newImplementation.target);
+    });
+  });
 });

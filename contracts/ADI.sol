@@ -3,12 +3,14 @@ pragma solidity =0.8.28;
 
 import "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/AccessControlUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 
 import "./extensions/TokensRescuer.sol";
 
-contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
-    bytes32 public constant BURNER_ROLE = bytes32("BURNER_ROLE");
-
+contract ADI is UUPSUpgradeable, ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
+    bytes32 public constant BURNER_ROLE = keccak256("BURNER_ROLE");
+    bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
+    
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
         _disableInitializers();
@@ -20,9 +22,18 @@ contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
      */
     function __ADI_init() external initializer {
         __ERC20_init_unchained("ADI Token", "ADI");
-        __TokensRescuer_init_unchained();
         
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
+    }
+
+    /**
+     * @notice Authorizes contract upgrades.
+     * Only accounts with UPGRADER_ROLE can authorize upgrades.
+     * This function is required by UUPSUpgradeable.
+     *
+     * @param newImplementation The address of the new implementation contract.
+     */
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(UPGRADER_ROLE) {
     }
 
     /**
