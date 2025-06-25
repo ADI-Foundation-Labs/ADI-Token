@@ -7,8 +7,9 @@ import {
 import {
     ERC20Upgradeable
 } from "@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol";
-
+import { UUPSUpgradeable } from "@openzeppelin/contracts-upgradeable/proxy/utils/UUPSUpgradeable.sol";
 import { TokensRescuer, ITokensRescuer } from "./extensions/TokensRescuer.sol";
+
 
 /**
  * @title ADI ERC-20 token
@@ -17,13 +18,20 @@ import { TokensRescuer, ITokensRescuer } from "./extensions/TokensRescuer.sol";
  *         functionality.
  * @custom:security-contact security@adi.foundation
  */
-contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
+contract ADI is ERC20Upgradeable, UUPSUpgradeable, TokensRescuer, AccessControlUpgradeable {
     /**
      * @notice Role identifier for accounts authorized to burn tokens.
      * @dev Used with AccessControlUpgradeable to restrict burn functionality to
      *      specific accounts.
     */
     bytes32 public constant BURNER_ROLE = keccak256("BURNER_ROLE");
+    
+    /**
+        * @notice Role identifier for accounts authorized to upgrade the contract.
+        * @dev Used with AccessControlUpgradeable to restrict upgrade functionality to
+        *      specific accounts via the UUPSUpgradeable pattern.
+        */
+    bytes32 public constant UPGRADER_ROLE = keccak256("UPGRADER_ROLE");
 
     /// @custom:oz-upgrades-unsafe-allow constructor
     constructor() {
@@ -36,12 +44,21 @@ contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
      */
     function initialize() external initializer {
         __ERC20_init_unchained("ADI Token", "ADI");
-        __TokensRescuer_init_unchained();
-
+        
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
 
     /**
+     * @notice Authorizes contract upgrades.
+     * Only accounts with UPGRADER_ROLE can authorize upgrades.
+     * This function is required by UUPSUpgradeable.
+     *
+     * @param newImplementation The address of the new implementation contract.
+     */
+    function _authorizeUpgrade(address newImplementation) internal override onlyRole(UPGRADER_ROLE) {
+    }
+
+     /**
      * @notice Mints ADI tokens to the specified address.
      *         This function can only be called by an account with the
      *         `DEFAULT_ADMIN_ROLE`.
@@ -59,7 +76,7 @@ contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
      * @notice Burns a specific amount of tokens from the caller's account.
      *         Can only be called by an account with the `BURNER_ROLE`.
      * @param amount The amount of tokens to burn.
-     */
+    */
     function burn(uint256 amount) external onlyRole(BURNER_ROLE) {
         _burn(msg.sender, amount);
     }
