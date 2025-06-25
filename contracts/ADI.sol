@@ -33,7 +33,7 @@ contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
      * @notice Initializes the ADI token with the name `ADI Token` and symbol
      *         `ADI`. Also grants the `DEFAULT_ADMIN_ROLE` to the `msg.sender`.
      */
-    function __ADI_init() external initializer {
+    function initialize() external initializer {
         __ERC20_init_unchained("ADI Token", "ADI");
         __TokensRescuer_init_unchained();
 

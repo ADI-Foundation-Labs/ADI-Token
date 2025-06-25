@@ -15,15 +15,15 @@ describe("ADI", function () {
     const erc20List: { USDC: MockERC20 } = { USDC: mockERC20 };
 
     const ADIFactory = await ethers.getContractFactory("ADI");
-    const ADI = (await upgrades.deployProxy(ADIFactory, [], { initializer: "__ADI_init" })) as any as ADI;
+    const ADI = (await upgrades.deployProxy(ADIFactory)) as any as ADI;
 
     return { service, users, signersMain, erc20List, ADI };
   }
 
-  describe("__ADI_init_", () => {
+  describe("initialize", () => {
     it("Should fail if a contract is already initialized", async () => {
       const { ADI } = await loadFixture(preparing);
-      await expect(ADI.__ADI_init()).to.be.revertedWithCustomError(ADI, "InvalidInitialization");
+      await expect(ADI.initialize()).to.be.revertedWithCustomError(ADI, "InvalidInitialization");
     });
   });
 
