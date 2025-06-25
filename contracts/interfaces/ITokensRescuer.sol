@@ -6,6 +6,7 @@ pragma solidity =0.8.28;
  * @author ADI Foundation
  * @notice An interface that should be implemented to support the ETH and ERC-20
  *         tokens rescue functionality.
+ * @custom:security-contact security@adi.foundation
  */
 interface ITokensRescuer {
     /**
