@@ -13,6 +13,11 @@ import "./extensions/TokensRescuer.sol";
  *         functionality.
  */
 contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
+    /**
+     * @notice Role identifier for accounts authorized to burn tokens.
+     * @dev Used with AccessControlUpgradeable to restrict burn functionality to
+     *      specific accounts.
+     */
     bytes32 public constant BURNER_ROLE = bytes32("BURNER_ROLE");
 
     /// @custom:oz-upgrades-unsafe-allow constructor
