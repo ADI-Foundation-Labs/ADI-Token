@@ -8,7 +8,6 @@ async function main() {
     const ADIFactory = await ethers.getContractFactory("ADI");
     const ADI: ADI = await upgrades.deployProxy(ADIFactory, [], {
         kind: "uups",
-        initializer: "__ADI_init",
     }) as any as ADI;
 
     await ADI.waitForDeployment();
