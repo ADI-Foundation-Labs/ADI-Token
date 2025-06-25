@@ -6,6 +6,7 @@ The ADI smart contract is designed for the issuance and management of the "ADI T
 ### Roles
 - **DEFAULT_ADMIN_ROLE**: Assigned to the contract deployer, this role is responsible for minting tokens and rescuing tokens.
 - **BURNER_ROLE**: This role is designated for addresses authorized to burn tokens from their balance, facilitating token lifecycle management and supply adjustment.
+- **UPGRADER_ROLE**: This role is authorized to upgrade the contract implementation, ensuring the contract can be updated with new features or security patches while maintaining the proxy pattern.
 
 ### Features
 - **Admin-controlled Minting**: Allows the admin (holder of DEFAULT_ADMIN_ROLE) to mint tokens to any address, controlling the token supply.
