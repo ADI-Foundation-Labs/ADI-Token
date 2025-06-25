@@ -15,6 +15,7 @@ import { TokensRescuer, ITokensRescuer } from "./extensions/TokensRescuer.sol";
  * @author ADI Foundation
  * @notice ADI ERC-20 token contract which supports minting and burning
  *         functionality.
+ * @custom:security-contact security@adi.foundation
  */
 contract ADI is ERC20Upgradeable, TokensRescuer, AccessControlUpgradeable {
     /**
