@@ -13,7 +13,7 @@ const config: HardhatUserConfig = {
     adi: {
       chainId: Number((process.env.ADI_CHAIN_ID || "").trim()),
       url: (process.env.ADI_RPC || "").trim(),
-      accounts: [(process.env.PRIVATE_KEY || "").trim()],
+      accounts: process.env.PRIVATE_KEY ? [(process.env.PRIVATE_KEY || "").trim()] : [],
     },
   },
   solidity: {
