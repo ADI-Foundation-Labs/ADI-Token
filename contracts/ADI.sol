@@ -41,7 +41,7 @@ contract ADI is ERC20Upgradeable, UUPSUpgradeable, TokensRescuer, AccessControlU
      *         `ADI`. Also grants the `DEFAULT_ADMIN_ROLE` to the `msg.sender`.
      */
     function initialize() external initializer {
-        __ERC20_init_unchained("ADI Token", "ADI");
+        __ERC20_init_unchained("ADI", "ADI");
 
         _grantRole(DEFAULT_ADMIN_ROLE, msg.sender);
     }
